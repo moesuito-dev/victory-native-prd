@@ -180,7 +180,7 @@ export const prd = {
         },
       ],
       conclusion:
-        'Os três somam 89,6 ms, só **35 % do tempo dos workers**; o resto ainda não foi decomposto. Mais um fato decisivo: os 32 bytes que o jogo copia para as tabelas **não são descritores de hardware**, e sim registros da nossa camada. Por isso copiar bytes do console para a placa do PC nunca foi uma opção. **O caminho é o motor criar recursos e descritores de PC de verdade**, uma vez, e não a cada desenho.',
+        'Os três somam 89,6 ms, só **35 % do tempo dos workers**; o resto ainda não foi decomposto. Mais um fato decisivo: o que o jogo copia para as tabelas **não são descritores de hardware**, e sim registros da nossa camada. Por isso copiar bytes do console para a placa do PC nunca foi uma opção. **O caminho é o motor criar recursos e descritores de PC de verdade**, uma vez, e não a cada desenho.',
       source: 'PLANO.md §1.3 e §2 (sonda F3.0)',
     },
 
@@ -601,12 +601,12 @@ export const prd = {
         'Feita no victory-native (`docs/native/re/`). O nível de cada achado é o da origem e não sobe ao ser citado. Material sob NDA, saídas do Ghidra e o banco do executável ficam na pasta `private/` de cada um; no repositório entram só conclusões em paráfrase, com nomes nossos.',
       rows: [
         ['Camada de dispositivo', 'Um contexto por thread; ~35 funções gráficas e ~10 de compute gravam comandos (flush do estado, flush das tabelas, draw, dispatch, ExecuteIndirect, barreiras, submissão). (B; as de compute, C)'],
-        ['Fora do flush', 'Um callback do motor dentro do draw; transições marcadas em 3.044 sítios e despejadas por 17 chamadores; clears, cópias, queries, VRS, syncs de pipeline; 5 listas pré-gravadas. (A/B)'],
+        ['Fora do flush', 'Um callback do motor dentro do draw; transições marcadas em muitos pontos do código e despejadas por poucos chamadores; clears, cópias, queries, VRS, syncs de pipeline; 5 listas pré-gravadas. (A/B)'],
         ['Caminho inline de comandos', 'Hoje desligado por dois truques da nossa camada. **Um backend nativo precisa manter os dois.** (A)'],
         ['Recursos', 'Onde o motor cria buffers, views de buffer por endereço e texturas sob demanda. Não existe um "CreateTexture" no sentido do PC, e **o gancho de criação de textura ainda não tem endereço.** (B)'],
         ['Recursos no mesmo endereço', 'Views em formatos diferentes do mesmo alvo: é a família de bugs do rastro e da pele. (A)'],
         ['Descritores', 'O motor faz cada registro **uma vez** e copia registros prontos para as tabelas de cada draw; os pontos de cópia já são interceptados hoje. A tabela por draw vive num anel que é o próprio heap do shader. (A/B)'],
-        ['Memória', '13 pools, com quem lê e quem escreve cada um, medido por guarda de página **numa cena, por amostra**. O anel por frame tem 216 pedaços de 128 KiB. (A, cena única)'],
+        ['Memória', '13 pools, com quem lê e quem escreve cada um, medido por guarda de página **numa cena, por amostra**. (A, cena única)'],
         ['Streaming', 'O DirectStorage escreve num page pool (~4 GB); o jogo mapeia nos tiles da textura, e isso é 92 % dos remapeamentos. (A)'],
         ['Filas', '4+1 filas criadas no início; 4 delas nunca usadas. (B)'],
         ['Contrato do console', 'Em paráfrase: o remapeamento de páginas do console tem equivalente direto no `UpdateTileMappings` do PC; e regras do PC que o desenho tem de respeitar (seção Memória). (A, documento)'],
@@ -1151,7 +1151,7 @@ export const prd = {
         { title: 'A prova não se transferir', text: 'No VIctory, o device ainda é a emulação. Cada prova escreve o que prova e o que não prova, e o G5 exige uma lista gravada por nós.' },
         { title: 'Ganho mascarado', text: 'Com os workers saturados, uma prova correta pode sair "sem ganho" em fps. Por isso cada uma mede a sua métrica própria.' },
         { title: 'Conflito de arquivos', text: 'Cinco arquivos de 5–14 mil linhas concentram tudo. Prova em arquivo novo, um escritor por arquivo grande de cada vez, e a decisão do `fmt` antes de abrir a bancada.' },
-        { title: 'Ganchos presos à build 1.0.2.1', text: 'Outra versão do jogo muda os endereços. Realocação de prólogo tem casos raros, e os trampolins disputam a vizinhança da imagem.' },
+        { title: 'Ganchos presos a uma versão do jogo', text: 'Outra versão do jogo muda os endereços. Realocação de prólogo tem casos raros, e os trampolins disputam a vizinhança da imagem.' },
         { title: 'O contexto do motor é grande e sem nomes', text: 'Grupos de estado que o oráculo não prevê ficam em passagem direta.' },
         { title: 'Barreiras, filas e watchdog', text: 'A tradução dos estados do console é B: um erro dá imagem corrompida intermitente ou device removido. O watchdog mata o processo após ~30 s sem frame, o que impede depurar com breakpoint (E5).' },
         { title: 'Barreiras de grupo em placas de onda 32', text: 'Na NVIDIA, cada onda de 64 lanes do console roda como duas de 32, e a tradução acrescenta barreiras de grupo que nem todas as ondas alcançam, o que é indefinido no D3D12. Os degraus na sombra do sol (issue #253 do Porto) podem vir disso (C); a outra pista, um programa de classificação com grupos que não enchem ondas de 32, segue aberta. A tarefa M16 terminou sem correção; um verificador conta essas barreiras. Fica para o segundo fabricante (V13, portão G9).' },
