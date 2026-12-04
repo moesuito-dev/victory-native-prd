@@ -94,9 +94,9 @@ export const prd = {
   meta: {
     project: 'Porto',
     docTitle: 'PRD — Porto, o port nativo',
-    updatedAt: '2026-12-02',
+    updatedAt: '2026-12-03',
     updateNote:
-      'E2c: o grupo de entrada de vértices do contexto do motor foi lido; o oráculo compara esse grupo lendo ~550 bytes por flush (PRs #192 e #193 do Porto).',
+      'M16 encerrada sem correção: os degraus na sombra do sol em placas NVIDIA ficam como defeito conhecido, com o verificador que conta as barreiras de grupo (PR #362 do Porto; PRs #142 e #160 do victory-native).',
     license: 'GPL-3.0 (como o VIctory)',
   },
 
@@ -246,6 +246,7 @@ export const prd = {
       changes: {
         title: 'Novidades',
         items: [
+          '**03/12/2026 — A tarefa M16 do Porto (barreiras acrescentadas pela tradução) terminou sem correção; os degraus na sombra do sol ficam como defeito conhecido** (PR #362 do Porto; PRs #142 e #160 do victory-native). Em placas cuja onda tem 32 lanes (NVIDIA), a tradução acrescenta barreiras de grupo que nem todas as ondas do grupo alcançam, o que é indefinido no D3D12. Agora existe um verificador que as conta: 550 em 29 programas, e 0 nas placas AMD de onda 64. A máquina E (RTX 4060 Ti) mostrou os degraus em 3 de 3 runs, e a máquina C (RTX 5060) não mostra. A ligação dos degraus com essas barreiras ainda é uma hipótese (C); a outra pista, um programa de classificação com grupos que não enchem ondas de 32, segue aberta. Nenhuma das quatro correções candidatas serviu: a que fazia as duas metades de cada onda se esperarem deixou o jogo lento demais e, com um limite maior de espera, derrubou a placa; as outras perderiam o sol ou não alcançariam as barreiras. O que se aprendeu fica para o segundo fabricante (V13, portão G9).',
           '**01/12/2026 — Contexto do motor: o grupo de entrada de vértices foi lido** (E2c; PRs #192 e #193 do Porto): o index buffer, os vertex buffers e a topologia têm cada um o seu dirty bit, e o estado dos buffers mora numa janela de **544 bytes** do contexto, mais três campos de cada buffer ligado. O flush desse grupo só lê o contexto, a não ser por um byte (a sombra da topologia), então o oráculo (V4) pode comparar esse grupo lendo **~550 bytes por flush**, em vez do contexto inteiro (~288 KiB). Duas regras do jogo que o lado do PC precisa imitar: as views de vertex buffer são compactadas a partir do slot 0, e um conjunto vazio nunca chega à lista. Em 02/12, essas regras entraram na spec do gravador de comandos (N6; PR #236 do Porto). Leitura estática do código, sem rodar o jogo; quatro perguntas ficam em aberto para uma sonda de contadores, se o V4 precisar.',
           '**01/12/2026 — O heap do próprio jogo foi medido** (E19c; PR #87 do victory-native e PR #177 do Porto): fora dos pools do console, o jogo ocupa só **~93 MB** de RAM, quase tudo num alocador de console. Ele não usa o heap do Windows, e o CRT fica em 0,1 MB. O heap esparso só da CPU, que é um pool do console, ocupa 92–108 MB dos 220 MB que o jogo reserva. Medido em duas cenas, numa máquina de colaborador (máquina E), como parte do total de RAM que a E12e mede.',
           '**30/11/2026 — Plano v2: estudos e provas no VIctory antes do núcleo; portões G1–G9** (PR #5 do Porto). O trabalho agora anda em quatro trilhas: estudos, provas de conceito dentro do victory-native, o núcleo do Porto e a bancada de medição. O núcleo só começa quando portões objetivos fecharem, medidos com log. Duas decisões novas: **medir o piso do jogo antes de construir** e **provar no VIctory antes do Porto**.',
@@ -1152,6 +1153,7 @@ export const prd = {
         { title: 'Ganchos presos à build 1.0.2.1', text: 'Outra versão do jogo muda os endereços. Realocação de prólogo tem casos raros, e os trampolins disputam a vizinhança da imagem.' },
         { title: 'O contexto do motor é grande e sem nomes', text: 'Grupos de estado que o oráculo não prevê ficam em passagem direta.' },
         { title: 'Barreiras, filas e watchdog', text: 'A tradução dos estados do console é B: um erro dá imagem corrompida intermitente ou device removido. O watchdog mata o processo após ~30 s sem frame, o que impede depurar com breakpoint (E5).' },
+        { title: 'Barreiras de grupo em placas de onda 32', text: 'Na NVIDIA, cada onda de 64 lanes do console roda como duas de 32, e a tradução acrescenta barreiras de grupo que nem todas as ondas alcançam, o que é indefinido no D3D12. Os degraus na sombra do sol (issue #253 do Porto) podem vir disso (C); a outra pista, um programa de classificação com grupos que não enchem ondas de 32, segue aberta. A tarefa M16 terminou sem correção; um verificador conta essas barreiras. Fica para o segundo fabricante (V13, portão G9).' },
         { title: 'Memória e placas de 8 e 6 GB', text: '"Só a GPU lê" foi provado numa cena; tile nulo lê preto; o orçamento do driver não se reproduz com limites artificiais.' },
         { title: 'Ray tracing', text: 'Builder tudo-ou-nada; formato empacotado desconhecido; BLAS recusadas pelo driver; o mapa de ids nas ~1.000 variantes do resolve de reflexos; duas submissões por frame; comportamento diferente por driver e por fabricante.' },
         { title: 'Calendário', text: '1–2 meses é a meta do mantenedor. Os documentos de engenharia reversa estimam **"meses"** para o núcleo de comandos e para o RT (estimativa C). Os portões existem para decidir com dado, não para cumprir data.' },
