@@ -180,7 +180,7 @@ export const prd = {
         },
       ],
       conclusion:
-        'Os três somam 89,6 ms, só **35 % do tempo dos workers**; o resto ainda não foi decomposto. Mais um fato decisivo: os 32 bytes que o jogo copia para as tabelas **não são descritores de hardware**, e sim registros da nossa camada. Por isso copiar bytes do console para a placa do PC nunca foi uma opção. **O caminho é o motor criar recursos e descritores de PC de verdade**, uma vez, e não a cada desenho.',
+        'Os três somam 89,6 ms, só **35 % do tempo dos workers**; o resto ainda não foi decomposto. Mais um fato decisivo: o que o jogo copia para as tabelas **não são descritores de hardware**, e sim registros da nossa camada. Por isso copiar bytes do console para a placa do PC nunca foi uma opção. **O caminho é o motor criar recursos e descritores de PC de verdade**, uma vez, e não a cada desenho.',
       source: 'PLANO.md §1.3 e §2 (sonda F3.0)',
     },
 
@@ -248,7 +248,7 @@ export const prd = {
         items: [
           '**04/12/2026 — A sonda E12c mediu a distribuição de faltas na reserva só da CPU** (PR #134 do victory-native; PR #299 do Porto). Na rua, em Machine A, o par de 300 s usou `stream-ndi` em janela, build `a351345`; controle `log898` a 16.4 fps e probe `log899` a 16.3 fps. O probe registrou 1,313,177 aberturas bem-sucedidas da proteção de escrita em 3,442 blocos relativos distintos de 64 KiB; 58 relatórios completos de cinco segundos cobriram ~299 s e os 32 blocos mais ativos concentraram 11.90%. A diferença de fps fica abaixo de 5% e dentro do ruído: não é ganho de desempenho nem resultado do portão G6, que permanece aberto. O contador mede aberturas da proteção de escrita, não conteúdo ou função dos blocos, não conta todas as escritas nem páginas vivas e pode incluir escritas de `safecopy`. Os relatórios dependem de `host::late()`; `VICTORY_GPU_TIMING` e `VICTORY_RELAY=0` sem `VICTORY_LATE_WAIT` não foram validados. A faixa observada fixa de 16 GiB não cobre reservas relocadas. Fontes: `victory-native/docs/native/OPTIMIZATION-LOG.md` (`log898`/`log899`) e `porto/docs/STATUS.md` (E12c).',
           '**03/12/2026 — A tarefa M16 do Porto (barreiras acrescentadas pela tradução) terminou sem correção; os degraus na sombra do sol ficam como defeito conhecido** (PR #362 do Porto; PRs #142 e #160 do victory-native). Em placas cuja onda tem 32 lanes (NVIDIA), a tradução acrescenta barreiras de grupo que nem todas as ondas do grupo alcançam, o que é indefinido no D3D12. Agora existe um verificador que as conta: 550 em 29 programas, e 0 nas placas AMD de onda 64. A máquina E (RTX 4060 Ti) mostrou os degraus em 3 de 3 runs, e a máquina C (RTX 5060) não mostra. A ligação dos degraus com essas barreiras ainda é uma hipótese (C); a outra pista, um programa de classificação com grupos que não enchem ondas de 32, segue aberta. Nenhuma das quatro correções candidatas serviu: a que fazia as duas metades de cada onda se esperarem deixou o jogo lento demais e, com um limite maior de espera, derrubou a placa; as outras perderiam o sol ou não alcançariam as barreiras. O que se aprendeu fica para o segundo fabricante (V13, portão G9).',
-          '**01/12/2026 — Contexto do motor: o grupo de entrada de vértices foi lido** (E2c; PRs #192 e #193 do Porto): o index buffer, os vertex buffers e a topologia têm cada um o seu dirty bit, e o estado dos buffers mora numa janela de **544 bytes** do contexto, mais três campos de cada buffer ligado. O flush desse grupo só lê o contexto, a não ser por um byte (a sombra da topologia), então o oráculo (V4) pode comparar esse grupo lendo **~550 bytes por flush**, em vez do contexto inteiro (~288 KiB). Duas regras do jogo que o lado do PC precisa imitar: as views de vertex buffer são compactadas a partir do slot 0, e um conjunto vazio nunca chega à lista. Em 02/12, essas regras entraram na spec do gravador de comandos (N6; PR #236 do Porto). Leitura estática do código, sem rodar o jogo; quatro perguntas ficam em aberto para uma sonda de contadores, se o V4 precisar.',
+          '**01/12/2026 — Contexto do motor: o grupo de entrada de vértices foi lido** (E2c; PRs #192 e #193 do Porto): agora sabemos onde o motor guarda essa parte do desenho, e o oráculo (V4) pode comparar esse grupo sem ler o contexto inteiro. As regras encontradas entraram na spec do gravador de comandos (N6). Leitura estática do código, sem rodar o jogo; quatro perguntas ficam em aberto para uma sonda de contadores, se o V4 precisar.',
           '**01/12/2026 — O heap do próprio jogo foi medido** (E19c; PR #87 do victory-native e PR #177 do Porto): fora dos pools do console, o jogo ocupa só **~93 MB** de RAM, quase tudo num alocador de console. Ele não usa o heap do Windows, e o CRT fica em 0,1 MB. O heap esparso só da CPU, que é um pool do console, ocupa 92–108 MB dos 220 MB que o jogo reserva. Medido em duas cenas, numa máquina de colaborador (máquina E), como parte do total de RAM que a E12e mede.',
           '**30/11/2026 — Plano v2: estudos e provas no VIctory antes do núcleo; portões G1–G9** (PR #5 do Porto). O trabalho agora anda em quatro trilhas: estudos, provas de conceito dentro do victory-native, o núcleo do Porto e a bancada de medição. O núcleo só começa quando portões objetivos fecharem, medidos com log. Duas decisões novas: **medir o piso do jogo antes de construir** e **provar no VIctory antes do Porto**.',
           '**30/11/2026 — F3.2 encerrada, sem ganho** (PR #9 do victory-native): correta, com imagem limpa, mas o A/B 3×3 ficou abaixo de 2 % de diferença. Foi para `exp/`, e a F3.3, com o mesmo perfil, não será feita. Era o último corte na tradução por draw.',
@@ -313,7 +313,7 @@ export const prd = {
       paused: {
         title: 'Esperando a vez',
         items: [
-          '**O núcleo do Porto:** só começa com os portões G1–G5 e G8 verdes. Até lá, quem é do núcleo escreve os desenhos e trabalha nas provas.',
+          '**O núcleo do Porto:** só começa com os portões G1–G5 e G8 verdes. O G5 é a imagem: o que o nosso código desenha tem que sair idêntico ao original. O custo é medido a cada passo e não segura o começo. Até lá, quem é do núcleo escreve os desenhos, trabalha nas provas e já pode escrever partes do motor que ainda não rodam no jogo.',
           '**Pele que escurece** depois de alguns minutos: causa provável achada, correção escrita, ainda não compilada nem testada.',
           '**Crash intermitente na carga:** duas hipóteses vivas, um overlay de terceiros na nossa fila ou a ordem entre filas. Teste: 20 cargas com os overlays de sempre e 20 sem.',
         ],
@@ -336,7 +336,7 @@ export const prd = {
         { id: 'e0', name: 'Etapa 0', title: 'Bancada', status: 'planejado', summary: 'CI rodando, harness portátil, taxa do crash de carga (urgente), quadro de tarefas. É a primeira a começar, quando a execução for liberada.', plain: 'Arrumar a oficina para muita gente.' },
         { id: 'e1', name: 'Etapa 1', title: 'Estudos', status: 'planejado', summary: 'Engenharia reversa e sondas que só contam (E1–E17), cada uma com pergunta, prazo e critério de parada. Começa já, junto com a Etapa 0.', plain: 'Entender o motor antes de mexer.' },
         { id: 'e2', name: 'Etapa 2', title: 'Provas no VIctory', status: 'planejado', summary: 'Cada ideia do núcleo testada dentro do victory-native, atrás de uma chave desligada: ganchos, piso do jogo, oráculo, um passe nativo; memória e ritmo em paralelo. A V1 começa já.', plain: 'Provar que funciona antes de construir.' },
-        { id: 'e3', name: 'Etapa 3', title: 'Núcleo', status: 'planejado', summary: 'Depois dos portões G1–G5 e G8: o Porto nasce de uma versão do victory-native e troca a emulação pelo backend nativo, degrau por degrau, medindo fps a cada um.', plain: 'O motor falando direto com a placa.' },
+        { id: 'e3', name: 'Etapa 3', title: 'Núcleo', status: 'planejado', summary: 'Quando a imagem sair idêntica e os portões G1–G5 e G8 ficarem verdes: o Porto nasce de uma versão do victory-native e troca a emulação pelo backend nativo, degrau por degrau, medindo fps e custo a cada um.', plain: 'O motor falando direto com a placa.' },
         { id: 'e4', name: 'Etapa 4', title: 'Fidelidade e alcance', status: 'planejado', summary: 'Ray tracing nativo (depois dos portões de RT), recursos de PC no backend nativo, perfis para 16/8 e 6 GB, a ferramenta para o usuário e o Vulkan.', plain: 'A imagem do console, em mais máquinas.' },
       ] as Stage[],
     },
@@ -355,7 +355,7 @@ export const prd = {
         },
         {
           title: 'Construir o núcleo',
-          text: 'O backend nativo de verdade, no repositório do Porto, **só depois dos portões**. A emulação antiga fica de reserva ao lado, e o jogo roda o tempo todo.',
+          text: 'O backend nativo de verdade, no repositório do Porto, **depois dos portões**: o último é a imagem idêntica. As partes do motor que ainda não rodam no jogo já podem ser escritas. A emulação antiga fica de reserva ao lado, e o jogo roda o tempo todo.',
         },
         {
           title: 'Medir (a bancada)',
@@ -601,12 +601,12 @@ export const prd = {
         'Feita no victory-native (`docs/native/re/`). O nível de cada achado é o da origem e não sobe ao ser citado. Material sob NDA, saídas do Ghidra e o banco do executável ficam na pasta `private/` de cada um; no repositório entram só conclusões em paráfrase, com nomes nossos.',
       rows: [
         ['Camada de dispositivo', 'Um contexto por thread; ~35 funções gráficas e ~10 de compute gravam comandos (flush do estado, flush das tabelas, draw, dispatch, ExecuteIndirect, barreiras, submissão). (B; as de compute, C)'],
-        ['Fora do flush', 'Um callback do motor dentro do draw; transições marcadas em 3.044 sítios e despejadas por 17 chamadores; clears, cópias, queries, VRS, syncs de pipeline; 5 listas pré-gravadas. (A/B)'],
+        ['Fora do flush', 'Um callback do motor dentro do draw; transições marcadas em muitos pontos do código e despejadas por poucos chamadores; clears, cópias, queries, VRS, syncs de pipeline; 5 listas pré-gravadas. (A/B)'],
         ['Caminho inline de comandos', 'Hoje desligado por dois truques da nossa camada. **Um backend nativo precisa manter os dois.** (A)'],
         ['Recursos', 'Onde o motor cria buffers, views de buffer por endereço e texturas sob demanda. Não existe um "CreateTexture" no sentido do PC, e **o gancho de criação de textura ainda não tem endereço.** (B)'],
         ['Recursos no mesmo endereço', 'Views em formatos diferentes do mesmo alvo: é a família de bugs do rastro e da pele. (A)'],
         ['Descritores', 'O motor faz cada registro **uma vez** e copia registros prontos para as tabelas de cada draw; os pontos de cópia já são interceptados hoje. A tabela por draw vive num anel que é o próprio heap do shader. (A/B)'],
-        ['Memória', '13 pools, com quem lê e quem escreve cada um, medido por guarda de página **numa cena, por amostra**. O anel por frame tem 216 pedaços de 128 KiB. (A, cena única)'],
+        ['Memória', '13 pools, com quem lê e quem escreve cada um, medido por guarda de página **numa cena, por amostra**. (A, cena única)'],
         ['Streaming', 'O DirectStorage escreve num page pool (~4 GB); o jogo mapeia nos tiles da textura, e isso é 92 % dos remapeamentos. (A)'],
         ['Filas', '4+1 filas criadas no início; 4 delas nunca usadas. (B)'],
         ['Contrato do console', 'Em paráfrase: o remapeamento de páginas do console tem equivalente direto no `UpdateTileMappings` do PC; e regras do PC que o desenho tem de respeitar (seção Memória). (A, documento)'],
@@ -634,7 +634,7 @@ export const prd = {
         notes: [
           '**Estudo** começa com uma ficha de cinco campos: pergunta, método, entregável, critério de parada e prazo (padrão: 1 semana). Sem ficha, não começa.',
           '**Prova** diz no PR o que prova e o que não prova (no VIctory, um passe "nativo" ainda usa listas, heaps e fences da emulação: prova o leitor do contexto e os ganchos, não o backend). Mede a **sua métrica própria** (µs por draw, MB por frame, RAM), não só fps: com os workers saturados, um corte fora deles não vira fps. Prova encerrada sai da `main` para `exp/`.',
-          '**Núcleo** só começa com G1–G5 e G8 verdes. Até lá, quem é do núcleo escreve desenhos (`docs/desenho/`) e trabalha nas provas.',
+          '**Núcleo** só começa com G1–G5 e G8 verdes (o G5 é a imagem idêntica; o custo é medido à parte). Até lá, quem é do núcleo escreve desenhos (`docs/desenho/`), trabalha nas provas e já pode escrever partes do motor que ainda não rodam no jogo.',
         ],
         source: 'PLANO.md §4.1',
       } as DataTable,
@@ -647,7 +647,7 @@ export const prd = {
           ['0 — Bancada', 'CI rodando de verdade; decisão sobre o `fmt`; lista de testes instáveis; harness sem caminhos fixos; taxa do crash de carga; quadro de tarefas com dono e arquivos reservados; veredito da F3.2 (feito: sem ganho)', '**já**', 'G8 medido e M1–M6 fechadas'],
           ['1 — Estudos', 'toda a engenharia reversa e as sondas (E1–E17)', '**já**, junto com a Etapa 0', 'cada estudo, pelo próprio critério de parada'],
           ['2 — Provas no VIctory', 'motor de ganchos → ganchos de passagem → piso do jogo e oráculo → um passe nativo; memória e pacing em paralelo', 'V1 **já**; o resto conforme as dependências', 'G1–G5 + G8 verdes'],
-          ['3 — Núcleo', 'o Porto nasce de um SHA do victory-native; backend nativo passo a passo', 'depois dos portões', '30 fps reais na cena de referência pelo backend nativo'],
+          ['3 — Núcleo', 'o Porto nasce de um SHA do victory-native; backend nativo passo a passo', 'depois dos portões', '30 fps reais e estáveis em todas as cenas, pelo backend nativo'],
           ['4 — Fidelidade e alcance', 'ray tracing nativo, recursos de PC no backend nativo, perfis 16/8 e 6 GB, ferramenta para o usuário, Vulkan', 'conforme os portões R1–R3', '—'],
         ],
         source: 'PLANO.md §4.2',
@@ -657,7 +657,7 @@ export const prd = {
     gates: {
       title: 'Portões do "mínimo viável provado"',
       intro:
-        'Todos medidos no VIctory, com log. Os limiares de imagem são **escritos antes** do run. **O núcleo começa com G1–G5 e G8 verdes;** G6, G7 e G9 podem fechar em paralelo com o começo do núcleo (N0–N2).',
+        'Todos medidos no VIctory, com log. Os limiares de imagem são **escritos antes** do run. **O núcleo começa com G1–G5 e G8 verdes;** no G5, só a imagem decide. G6, G7 e G9 podem fechar em paralelo com o começo do núcleo (N0–N2).',
       table: {
         id: 'portoes-g',
         title: 'G1–G9',
@@ -668,11 +668,11 @@ export const prd = {
           ['G2', 'Modelo do contexto', '**oráculo diferencial** (V4): 0 divergências, draw a draw, em 3×300 s por cena; campos não identificados listados', 'o grupo de estado que diverge chama a função original; o resto segue'],
           ['G3', 'Ganchos estáveis', 'todos os ganchos de passagem instalados: 12 cargas + 3×300 s; crash não maior que o do controle; fps a ±5 %; custo dos ganchos medido', 'revisar o realocador e os trampolins (V1)'],
           ['G4', 'Piso do jogo', 'frame com as chamadas de lista engolidas: **≤ 25 ms na rua e ≤ 33 ms na cena densa**', '**a meta de 30 fps é revista com o mantenedor** antes de qualquer código do núcleo (por cena; ou a CPU do próprio jogo vira a frente principal)'],
-          ['G5', 'Um passe ponta a ponta', 'um passe de compute (V5) e um gráfico (V6) gravados por nós: diferença de pixels abaixo do limiar contra a reserva; custo de CPU por draw extrapolado para a cena **abaixo de 33 ms**', 'parar em memória + descritores no VIctory e reavaliar o núcleo de comandos'],
+          ['G5', 'Um passe ponta a ponta', 'um passe de compute (V5) e um gráfico (V6) gravados por nós, **idênticos ao original**; o custo é medido à parte e não segura o corte; ele só decide o que vem antes da N6', 'parar em memória + descritores no VIctory e reavaliar o núcleo de comandos'],
           ['G6', 'Memória', 'V7a–V7d: RAM privada antes e depois; 0 toques da CPU nas páginas retiradas em 5 cenas e num ciclo salvar/carregar/morrer/trocar de personagem; soak de 20 min sem device removido', 'o pool volta ao caminho antigo com aviso, como na F2.1'],
           ['G7', 'Descritores', 'F3.2 fechada sem ganho (30/11); desenho do espelho por registro de origem, com versão por frame em voo e samplers desduplicados (~32 mil slots → 2.048), conferido contra o oráculo (V4)', 'o núcleo desenha os descritores do zero (N5)'],
           ['G8', 'Estabilidade da bancada', 'crash de carga **≤ 1 em 20 cargas** no controle', 'nenhuma prova de comportamento é promovida; a causa do crash vira a frente principal'],
-          ['G9', 'Segundo fabricante', 'G3 e G5 repetidos na máquina B (NVIDIA)', 'o problema do fabricante entra como tarefa antes da N4'],
+          ['G9', 'Segundo fabricante', 'G3 e G5 (a imagem) repetidos na máquina B (NVIDIA)', 'o problema do fabricante entra como tarefa antes da N4'],
         ],
         source: 'PLANO.md §4.3',
       } as DataTable,
@@ -814,7 +814,7 @@ export const prd = {
         items: [
           { code: 'E17', title: 'Símbolos compartilhados', status: 'planejado', now: true, text: 'Uma tabela RVA → nome nosso, com nível e **reserva de faixa** por pessoa. O Ghidra é um por máquina, e sem essa tabela os nomes divergem. **Vem antes dos outros documentos de ER, ou junto.**', deps: 'nada' },
           { code: 'E1', title: 'Sonda de chamadores', status: 'planejado', now: true, v1: 'P1.7', text: '100 % das chamadas de lista, device e fila vêm das funções mapeadas? Quanto custa cada uma? **É o primeiro estudo:** diz quais funções importam para a E2. O primeiro lote roda só na rua.', deps: 'M9 (as cenas)', gate: '→ G1' },
-          { code: 'E2', title: 'Contexto do motor, por grupo de estado', status: 'andamento', now: true, v1: 'P1.1', text: 'E2a, E2b, …, um grupo por pessoa (pipeline, root, VB/IB, render targets, viewport, tabelas…): quais campos o flush de cada grupo lê, e com que significado. Se falhar, o grupo fica em passagem direta. **E2a–E2e prontas (01/12);** falta a E2f (viewport e scissor). Na E2c (VB/IB e topologia), o oráculo compara o grupo lendo ~550 bytes por flush.', deps: 'o primeiro lote da E1', gate: '→ V4' },
+          { code: 'E2', title: 'Contexto do motor, por grupo de estado', status: 'andamento', now: true, v1: 'P1.1', text: 'E2a, E2b, …, um grupo por pessoa (pipeline, root, VB/IB, render targets, viewport, tabelas…): quais campos o flush de cada grupo lê, e com que significado. Se falhar, o grupo fica em passagem direta. **E2a–E2e prontas (01/12);** falta a E2f (viewport e scissor). Na E2c (VB/IB e topologia), o oráculo compara o grupo sem ler o contexto inteiro.', deps: 'o primeiro lote da E1', gate: '→ V4' },
           { code: 'E3', title: 'Objeto de recurso e recursos no mesmo endereço', status: 'planejado', now: true, v1: 'P1.2', text: 'Layout, ciclo de vida, quem libera, onde nasce a textura do ponto de vista do motor, e quais recursos dividem endereço com formatos diferentes. Pronto quando a lista de casos serve à N4.' },
           { code: 'E4', title: 'Barreiras em grupo', status: 'planejado', now: true, v1: 'P1.3', text: 'O formato dos grupos e a tradução para barreiras do D3D12, com os 17 chamadores de despejo.' },
           { code: 'E5', title: 'Filas, fences, submissão e watchdog', status: 'planejado', now: true, v1: 'P1.4', text: 'As 4+1 filas, o anel de 2 frames e a ordem entre filas (uma hipótese do crash). O que mantém o watchdog feliz, e como desligá-lo para depurar.' },
@@ -841,7 +841,7 @@ export const prd = {
           { code: 'V3', title: 'Piso do jogo', status: 'planejado', text: 'Modo de medição que engole as chamadas de lista na entrada dos ganchos. A imagem quebrada é esperada; o watchdog precisa continuar vendo frames. Máquina A, depois a B.', deps: 'V2, E5', gate: '→ G4' },
           { code: 'V4', title: 'Oráculo diferencial do contexto', status: 'planejado', text: 'Na entrada do gancho, lê o contexto e prevê o estado; depois compara, draw a draw, com o que a emulação recebe. Incremental: um grupo por vez.', deps: 'V2 + os grupos prontos da E2', gate: '→ G2' },
           { code: 'V5', title: 'Um passe de compute gravado por nós', status: 'planejado', text: 'Um passe isolado, gravado numa lista nossa a partir do estado lido pelo oráculo, com a imagem comparada à reserva. **Substitui o piloto de interface da v1,** que não provaria o contexto, os descritores nem o flush.', deps: 'V4 (grupos de compute), E3', gate: '→ G5 (parte 1)' },
-          { code: 'V6', title: 'Um passe gráfico gravado por nós', status: 'planejado', text: 'Com o custo de CPU por draw extrapolado para a cena.', deps: 'V5 e os grupos gráficos da V4', gate: '→ G5 (parte 2)' },
+          { code: 'V6', title: 'Um passe gráfico gravado por nós', status: 'planejado', text: 'A imagem idêntica ao original decide o G5. O custo de CPU por draw é medido à parte.', deps: 'V5 e os grupos gráficos da V4', gate: '→ G5 (parte 2)' },
           { code: 'F2.1', title: 'Pool ST só na placa', status: 'concluido', evidence: 'medido', text: 'Cópia de volta 5 → 0,6 MB/frame, fps +1 a +1,5. Validada e mergeada (PR #8 do victory-native). A V7a continua daqui.' },
           { code: 'V7', title: 'Memória, em série por arquivo', status: 'planejado', v1: 'P3.1–P3.4', text: '**V7a:** ST sem páginas de RAM. **V7b:** garlic por classe de máquina, medindo o líquido na thread de submissão. **V7c:** heap de tiles nosso + `UpdateTileMappings` na fila. **V7d:** heap esparso de 64 KiB como memória privada. **É a única frente com ganho medido hoje.**', deps: 'a sonda de cada parte na E12', gate: '→ G6' },
           { code: 'V8', title: 'Descritores', status: 'planejado', text: 'Espelho por registro de origem, com versão por frame em voo, e samplers desduplicados, desenhados para o núcleo. A F3.2 deu sem ganho no VIctory porque o custo dos workers não está na criação das views.', deps: 'M7, E16', gate: '→ G7' },
@@ -856,7 +856,7 @@ export const prd = {
       {
         track: 'Trilha N',
         title: 'Núcleo do Porto',
-        mode: 'Etapa 3 · só depois de G1–G5 + G8; cada degrau de N4 a N6 termina com fps medido',
+        mode: 'Etapa 3 · depois de G1–G5 + G8 (no G5, a imagem idêntica); de N4 em diante, cada degrau mede a rua e a varanda',
         items: [
           { code: 'N0', title: 'Corte', status: 'planejado', text: 'O Porto nasce de um SHA do victory-native (base + reserva + o que as provas promoveram), com atribuição. Daí em diante, o victory-native só recebe correções. Pronto quando o fps fica a ±5 % do victory-native em 3×300 s, com a mesma folha.', gate: 'G1–G5 + G8' },
           { code: 'N1', title: 'Medição no Porto', status: 'planejado', v1: 'P0.3', text: 'Harness, scripts, livro de RAM, controle por máquina.', deps: 'N0' },
@@ -956,7 +956,7 @@ export const prd = {
           ['Recursos de PC', '2–3', 'V12 (depois da V9)', 'SDKs', 'AMD, NVIDIA'],
         ],
         notes: [
-          '**Antes dos portões, quem é do núcleo** trabalha nas provas e escreve os desenhos de N3, N4, N5 e N6 no papel, revisados contra o que o oráculo mostrar.',
+          '**Antes dos portões, quem é do núcleo** trabalha nas provas, escreve os desenhos de N3, N4, N5 e N6 no papel, revisados contra o que o oráculo mostrar, e já pode escrever partes do motor que ainda não rodam no jogo.',
           '**Para entrar:** a própria cópia do jogo, **32 GB de RAM ou mais** para rodar a build de hoje (~26,5 GB privados) e cache de shaders quente. Com 16 GB, dá para contribuir em ER, nas sondas de memória da classe de 16 GB e em revisão, até a memória baixar.',
         ],
         source: 'PLANO.md §12.5',
@@ -1086,7 +1086,7 @@ export const prd = {
     conventions: {
       title: 'Convenções',
       items: [
-        { term: 'RVA', text: 'endereços como `+0x…` relativos à base `0x140000000` da build 1.0.2.1. Outra versão do jogo muda tudo; por isso cada gancho confere o hash da sua janela.' },
+        { term: 'RVA', text: 'endereço contado a partir do começo do executável do jogo. Outra versão do jogo muda todos eles; por isso cada gancho confere o hash da sua janela.' },
         { term: 'Evidência A', text: 'medido em runtime, ou lido no código ou documento com constantes que batem.' },
         { term: 'Evidência B', text: 'forte por estrutura (vtable, padrão de chamada).' },
         { term: 'Evidência C', text: 'estimativa.' },
@@ -1151,7 +1151,7 @@ export const prd = {
         { title: 'A prova não se transferir', text: 'No VIctory, o device ainda é a emulação. Cada prova escreve o que prova e o que não prova, e o G5 exige uma lista gravada por nós.' },
         { title: 'Ganho mascarado', text: 'Com os workers saturados, uma prova correta pode sair "sem ganho" em fps. Por isso cada uma mede a sua métrica própria.' },
         { title: 'Conflito de arquivos', text: 'Cinco arquivos de 5–14 mil linhas concentram tudo. Prova em arquivo novo, um escritor por arquivo grande de cada vez, e a decisão do `fmt` antes de abrir a bancada.' },
-        { title: 'Ganchos presos à build 1.0.2.1', text: 'Outra versão do jogo muda os endereços. Realocação de prólogo tem casos raros, e os trampolins disputam a vizinhança da imagem.' },
+        { title: 'Ganchos presos a uma versão do jogo', text: 'Outra versão do jogo muda os endereços. Realocação de prólogo tem casos raros, e os trampolins disputam a vizinhança da imagem.' },
         { title: 'O contexto do motor é grande e sem nomes', text: 'Grupos de estado que o oráculo não prevê ficam em passagem direta.' },
         { title: 'Barreiras, filas e watchdog', text: 'A tradução dos estados do console é B: um erro dá imagem corrompida intermitente ou device removido. O watchdog mata o processo após ~30 s sem frame, o que impede depurar com breakpoint (E5).' },
         { title: 'Barreiras de grupo em placas de onda 32', text: 'Na NVIDIA, cada onda de 64 lanes do console roda como duas de 32, e a tradução acrescenta barreiras de grupo que nem todas as ondas alcançam, o que é indefinido no D3D12. Os degraus na sombra do sol (issue #253 do Porto) podem vir disso (C); a outra pista, um programa de classificação com grupos que não enchem ondas de 32, segue aberta. A tarefa M16 terminou sem correção; um verificador conta essas barreiras. Fica para o segundo fabricante (V13, portão G9).' },
